@@ -1,0 +1,179 @@
+---
+title: "Automotive Data Analysis & Fuel Efficiency Modeling"
+author: "Ansley Alexander"
+date: "December 2026"
+output:
+  html_document: default
+  pdf_document: default
+  word_document: default
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+# Dataset Overview
+```{r}
+library(Lock5Data)
+data("Cars2025")
+head(Cars2025)
+```
+# Display all 21 columns:
+```{r}
+head(Cars2025[, 1:7])
+head(Cars2025[, 8:14])
+head(Cars2025[, 15:21])
+```
+
+# Dataset Dimensions:
+```{r}
+dim(Cars2025)
+```
+
+# Fuel Tank Capacity Analysis
+```{r}
+summary(Cars2025$FuelCap)
+```
+
+# Fuel Capacity Boxplot
+```{r}
+boxplot(Cars2025$FuelCap,
+main = "Fuel Tank Capacity",
+ylab = "Fuel Tank Capacity (Gallons)",
+col = "lightblue")
+```
+
+# Five Number Summary and Mean:
+```{r}
+summary(Cars2025$FuelCap)
+```
+
+# Outlier Boundaries
+```{r}
+q1 <- quantile(Cars2025$FuelCap, 0.25, na.rm = TRUE)
+q3 <- quantile(Cars2025$FuelCap, 0.75, na.rm = TRUE)
+iqr <- IQR(Cars2025$FuelCap, na.rm = TRUE)
+
+q1 - 1.5 * iqr
+q3 + 1.5 * iqr
+```
+
+# Outlier Detection
+```{r}
+boxplot.stats(Cars2025$FuelCap)$out
+```
+
+# Highway Fuel Efficiency Distribution
+```{r}
+hist(Cars2025$HwyMPG,
+     main = "Highway Fuel Efficiency",
+     xlab = "Highway Miles per Gallon (MPG)",
+     ylab = "Frequency",
+     breaks = 15,
+     col = "lightblue")
+```
+
+# Bootstrap Confidence Interval
+```{r}
+set.seed(123)
+bootmeans = replicate(1000,
+mean(sample(Cars2025$HwyMPG,
+replace = TRUE)))
+```
+
+# Histogram:
+```{r}
+hist(bootmeans,
+main = "Bootstrap Distribution of Mean Highway MPG",
+xlab = "Mean Highway MPG",
+ylab = "Frequency",
+breaks = 15,
+col = "lightblue")
+```
+
+# Center and Standard Error:
+```{r}
+mean(bootmeans)
+sd(bootmeans)
+```
+
+# Confidence Interval:
+```{r}
+quantile(bootmeans, c(0.025, 0.975))
+```
+
+# Vehicle Size and Type: Contingency Table Analysis
+```{r}
+table1 = table(Cars2025$Size, Cars2025$Type)
+table1
+```
+
+# Chi-Square Test of Independence
+# Chi Square Test
+```{r}
+test6 = chisq.test(table1)
+test6
+```
+
+# Expected Cell Frequencies
+```{r}
+test6$expected
+```
+
+# Simulated Chi Square Test Output:
+```{r}
+set.seed(123)
+
+test6sim = chisq.test(table1,
+simulate.p.value = TRUE,B = 10000)
+test6sim
+```
+
+# Vehicle Price Analysis Using ANOVA
+# ANOVA
+```{r}
+test7 = aov(LowPrice ~ Type, data = Cars2025)
+summary(test7)
+```
+
+# ANOVA Assumption Assessment:
+```{r}
+boxplot(LowPrice ~ Type, data = Cars2025,
+main = "Low Price by Car Type",
+xlab = "Car Type",
+ylab = "Low Price",
+col = "lightblue")
+```
+```{r}
+tapply(Cars2025$LowPrice, Cars2025$Type, sd)
+tapply(Cars2025$LowPrice, Cars2025$Type, length)
+```
+
+# Simple Linear Regression
+```{r}
+model8 = lm(HwyMPG ~ FuelCap, data = Cars2025)
+summary(model8)
+```
+
+# Regression Visualization
+```{r}
+plot(HwyMPG ~ FuelCap, data = Cars2025,
+main = "Highway MPG vs. Fuel Capacity",
+xlab = "Fuel Capacity",
+ylab = "Highway MPG",
+col = "lightblue",
+pch = 19)
+abline(model8, col = "red", lwd = 2)
+```
+
+# Multiple Linear Regression
+```{r}
+model9 = lm(HwyMPG ~ FuelCap + Weight + CityMPG,data = Cars2025)
+summary(model9)
+```
+
+# Regression Model Performance Comparison
+```{r}
+summary(model8)$r.squared
+summary(model9)$r.squared
+```
