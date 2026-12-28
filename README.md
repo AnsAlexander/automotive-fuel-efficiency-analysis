@@ -79,6 +79,10 @@ Including vehicle weight and city MPG increased the proportion of explained vari
 | [Project Report-3.pdf](Project%20ReportAA.pdf) | Project results, visualizations, and interpretations |
 | README.md | Project documentation |
 
+
+**Note:** If the PDF report does not preview within GitHub, select the download option to view the complete report in your preferred PDF reader.
+
+
 ## How to Run
 
 Install the required R packages:
